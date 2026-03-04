@@ -1,0 +1,49 @@
+services:
+  browser-devenv:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        JAVA_VER: ${JAVA_VER:-17}
+        LLVM_VER: ${LLVM_VER:-22}
+        ARM_VER: ${ARM_VER:-15.2.rel1}
+        CMAKE_VER: ${CMAKE_VER:-4.2.3}
+        CS_VER: ${CS_VER:-latest}
+        CONDA_VER: ${CONDA_VER:-latest}
+    image: browser-devenv:latest
+    container_name: browser-devenv
+    hostname: browser-devenv
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Asia/Shanghai
+      - LANG=zh_CN.UTF-8
+      - LC_ALL=zh_CN.UTF-8
+      - CS_PASSWORD=${CS_PASSWORD:?请在 .env 文件中设置 CS_PASSWORD}    # 来自 .env 文件
+      - PASSWORD=${PASSWORD}          # 来自 .env 文件
+      - DOCKER_VOLUME_PATH=${DOCKER_VOLUME_PATH:?请在 .env 文件或宿主机环境变量中设置 DOCKER_VOLUME_PATH}
+      - DOCKER_PROJECT_PATH=${DOCKER_PROJECT_PATH:?请在 .env 文件或宿主机环境变量中设置 DOCKER_PROJECT_PATH}
+      # 使用官方 VS Code Marketplace（替代默认的 Open VSX）
+      - 'EXTENSIONS_GALLERY={"serviceUrl":"https://marketplace.visualstudio.com/_apis/public/gallery","cacheUrl":"https://vscode.blob.core.windows.net/gallery/index","itemUrl":"https://marketplace.visualstudio.com/items","controlUrl":"","recommendationsUrl":""}'
+    volumes:
+      # ★ 用户主目录（桌面配置、code-server 设置等全部持久化）
+      - '${DOCKER_VOLUME_PATH}/browser-devenv/home:/config'
+      # ★ 工程目录
+      - '${DOCKER_VOLUME_PATH}/browser-devenv/project:/workspace/project'
+      # STM32CubeMX 本体（含 db/包数据，持久化避免重复安装）
+      - '${DOCKER_VOLUME_PATH}/browser-devenv/STM32CubeMX:/opt/STM32CubeMX'
+      # 宿主机项目根目录（所有者为 1000:1000，容器内 abc uid/gid=1000 可读写）
+      - '${DOCKER_PROJECT_PATH}:/workspace/docker'
+      # 本地安装包缓存（ARM 工具链、CMake、Miniconda、CubeMX 等，只读）
+      - '${DOCKER_PROJECT_PATH}/browser-devenv/installers:/opt/local-installers:ro'
+      # Docker-out-of-Docker：复用宿主机 Docker 守护进程
+      - '/var/run/docker.sock:/var/run/docker.sock'
+    ports:
+      - '8080:8080'   # code-server（浏览器 IDE）
+      - '3000:3000'   # webtop（浏览器桌面）
+    shm_size: '1gb'
+    security_opt:
+      - seccomp:unconfined
+    # devices:
+    #   - /dev/dri:/dev/dri   # 可选：宿主机有 GPU 时启用硬件加速
+    restart: unless-stopped

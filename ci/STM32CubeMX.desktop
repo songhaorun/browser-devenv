@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=STM32CubeMX
+Comment=STM32 Cube MX - 安装 CubeMX 后此快捷方式生效
+Exec=bash -c 'if [ -x /opt/STM32CubeMX/app/STM32CubeMX ]; then /opt/STM32CubeMX/app/STM32CubeMX; elif zenity --question --title="STM32CubeMX" --text="STM32CubeMX 尚未安装。\n是否立即运行安装脚本？" --ok-label="开始安装" --cancel-label="取消"; then mate-terminal --title="安装 STM32CubeMX" -e "/usr/local/bin/install-cubemx-ui.sh"; fi'
+Path=/opt/STM32CubeMX
+Icon=applications-development
+Terminal=false
+Categories=Development;EmbeddedDevelopment;
+StartupNotify=true

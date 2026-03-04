@@ -1,0 +1,15 @@
+# Git 历史（不影响构建）
+.git/
+.gitignore
+
+# 敏感配置
+.env
+
+# 文档
+README.md
+
+# 编辑器 / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
