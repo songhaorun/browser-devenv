@@ -195,6 +195,7 @@ COPY ci/STM32CubeMX.desktop /defaults/Desktop/STM32CubeMX.desktop
 RUN mkdir -p /etc/cont-init.d
 COPY --chmod=0755 ci/00-fix-permissions.sh /etc/cont-init.d/00-fix-permissions
 COPY --chmod=0755 ci/01-fix-docker-group.sh /etc/cont-init.d/01-fix-docker-group
+COPY --chmod=0755 ci/10-conda-npm-persist.sh /etc/cont-init.d/10-conda-npm-persist
 COPY --chmod=0755 ci/99-cubemx-desktop.sh /etc/cont-init.d/99-cubemx-desktop
 
 # ─────────────────────────────────────────────────────────────
@@ -212,4 +213,4 @@ COPY --chmod=0755 ci/code-server-run.sh /etc/services.d/code-server/run
 # ─────────────────────────────────────────────────────────────
 # 运行时 PATH（合并为单条指令，减少镜像层数）
 # ─────────────────────────────────────────────────────────────
-ENV PATH="/opt/arm-gnu-toolchain/bin:/opt/conda/bin:/usr/local/bin:${PATH}"
+ENV PATH="/config/.npm-global/bin:/opt/arm-gnu-toolchain/bin:/opt/conda/bin:/usr/local/bin:${PATH}"

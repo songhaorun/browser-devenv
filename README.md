@@ -288,6 +288,10 @@ Docker daemon 运行在宿主机，`-v` 路径由宿主机解析。使用环境�
 docker run -v ${DOCKER_VOLUME_PATH}/mydata:/data myimage
 ```
 
+**`conda base` 环境安装的包不会持久化**  
+`base` 环境位于镜像内的 `/opt/conda`，未挂载到宿主机卷，重建或升级镜像后在 `base` 中额外安装的包会丢失。  
+**建议**：使用 `conda create -n myenv ...` 新建环境，新环境会自动创建在 `/config/.conda/envs/`（持久化卷），重建镜像后依然保留。
+
 ---
 
 ## 已知问题
@@ -296,9 +300,6 @@ docker run -v ${DOCKER_VOLUME_PATH}/mydata:/data myimage
 code-server 的 Profile 数据保存在浏览器本地（IndexedDB），而非容器卷。更换浏览器、使用隐私模式或从其他设备访问时，Profile 将无法读取。同时，导出 Profile 时若勾选扩展（Extensions）也会导致无法保存。  
 **建议方案**：定期通过 *File → Preferences → Profiles → Export Profile* 将 Profile 导出为文件保存到本地，需要时重新导入。  
 **相关上游讨论**：[coder/code-server#4212](https://github.com/coder/code-server/issues/4212) · [microsoft/vscode#288878](https://github.com/microsoft/vscode/issues/288878)
-
-**Node.js / Conda 全局配置未持久化**  
-`npm` 全局包（`/usr/local/lib/node_modules`）和 Conda 环境（`/opt/conda/envs`）均在容器内，未挂载到宿主机卷。重建镜像或删除容器后这些数据会丢失。如需持久化，可在 `docker-compose.yaml` 中为对应路径额外添加 volume 挂载。
 
 ---
 
